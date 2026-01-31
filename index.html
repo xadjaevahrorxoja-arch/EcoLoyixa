@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eco Project</title>
+  <style>
+    :root{
+      --primary:#2e7d32;
+      --primary-light:#4caf50;
+      --accent:#a5d6a7;
+      --dark:#1b5e20;
+      --bg:#f6fff8;
+      --text:#1f2933;
+      --shadow:0 10px 25px rgba(0,0,0,.08);
+      --radius:18px;
+      --transition-fast:.15s ease;
+      --transition-med:.25s ease;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;scroll-behavior:smooth}
+    body{background:linear-gradient(135deg,#f6fff8,#e8f5e9);color:var(--text);line-height:1.6}
+    a{text-decoration:none;color:inherit}
+
+    .navbar{
+      position:sticky;top:0;z-index:100;
+      backdrop-filter:blur(16px);
+      background:rgba(246,255,248,.86);
+      border-bottom:1px solid rgba(165,214,167,.5);
+      transition:all var(--transition-med);
+    }
+    .navbar.scrolled{box-shadow:0 6px 18px rgba(0,0,0,.06)}
+    .navbar-inner{
+      max-width:1100px;margin:0 auto;padding:.6rem 1.2rem;
+      display:flex;align-items:center;justify-content:space-between;
+      position:relative;
+    }
+    .logo{display:flex;align-items:center;gap:.5rem;font-weight:700;color:var(--dark)}
+    .logo-icon{
+      width:32px;height:32px;border-radius:50%;
+      background:radial-gradient(circle at 30% 20%,#c8e6c9,#2e7d32);
+      display:flex;align-items:center;justify-content:center;color:#fff;
+    }
+    .nav-links{display:flex;gap:1.3rem;font-size:.95rem;align-items:center}
+    .nav-links a.active{color:var(--primary);font-weight:600}
+    .lang-switch{display:flex;border:1px solid var(--accent);border-radius:20px;overflow:hidden;background:#fff}
+    .lang-btn{padding:.2rem .6rem;border:none;background:none;cursor:pointer;font-size:.75rem}
+    .lang-btn.active{background:var(--primary);color:#fff}
+    .hamburger{display:none;font-size:1.5rem;cursor:pointer;color:var(--dark);user-select:none}
+
+    .container{max-width:1100px;margin:0 auto;padding:2rem 1.2rem}
+    section{padding:4rem 0}
+
+    .hero{
+      display:grid;grid-template-columns:1.2fr 1fr;gap:2rem;align-items:center;
+    }
+    .hero-title span{
+      background:linear-gradient(135deg,#2e7d32,#66bb6a);
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+      font-size:3rem;
+    }
+    .btn-primary{
+      background:var(--primary);color:#fff;
+      padding:.8rem 1.5rem;border-radius:30px;border:none;cursor:pointer;
+      font-weight:600;transition:.3s;
+    }
+    .btn-primary:hover{transform:translateY(-3px);box-shadow:0 10px 20px rgba(46,125,50,.3)}
+    .btn-primary:disabled{opacity:.6;cursor:not-allowed;transform:none;box-shadow:none}
+
+    .goals-grid,.stats-grid{
+      display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+      gap:1.5rem;margin-top:2rem;
+    }
+    .card{
+      background:#fff;padding:1.5rem;border-radius:var(--radius);
+      box-shadow:var(--shadow);transition:.3s;
+    }
+    .card:hover{transform:translateY(-5px)}
+    .stat-card{text-align:center;background:#fff;padding:1.5rem;border-radius:var(--radius);box-shadow:var(--shadow)}
+    .stat-number{font-size:2rem;font-weight:800;color:var(--primary)}
+
+    .contact-wrapper{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+    form input,form select,form textarea{
+      width:100%;padding:.8rem;margin-bottom:1rem;
+      border:1px solid var(--accent);border-radius:10px;outline:none;background:#fff;
+    }
+    .hint{font-size:.85rem;color:#5b6b73;margin-top:-.5rem;margin-bottom:1rem}
+
+    .contact-list{display:flex;flex-direction:column;gap:1rem;margin-top:1rem}
+    .contact-btn{
+      display:flex;align-items:center;gap:1rem;
+      background:#fff;padding:1rem;border-radius:12px;border:1px solid var(--accent);
+      transition:all .3s ease;position:relative;overflow:hidden;
+    }
+    .contact-btn:hover{transform:translateY(-5px);border-color:var(--primary);box-shadow:0 8px 20px rgba(46,125,50,.15)}
+    .contact-btn:active{transform:scale(.98)}
+    .icon-box{
+      width:50px;height:50px;background:#e8f5e9;border-radius:50%;
+      display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:var(--primary);flex-shrink:0;
+    }
+    .info-box{display:flex;flex-direction:column}
+    .info-label{font-size:.85rem;color:#666}
+    .info-value{font-weight:700;color:var(--dark);font-size:1.1rem}
+
+    .tg-admin .icon-box{background:#e3f2fd;color:#1976d2}
+    .tg-channel .icon-box{background:#fff3e0;color:#f57c00}
+
+    .badge{
+      margin-top:10px;font-weight:800;
+      background:rgba(255,255,255,.75);
+      border:1px solid rgba(46,125,50,.25);
+      padding:.5rem .75rem;border-radius:12px;display:inline-block;
+    }
+
+    @media (max-width:768px){
+      .hero,.contact-wrapper{grid-template-columns:1fr}
+      .hamburger{display:block}
+      .nav-links{
+        position:absolute;top:100%;left:0;width:100%;
+        background:rgba(246,255,248,.98);
+        flex-direction:column;align-items:center;
+        padding:2rem;gap:2rem;border-bottom:1px solid var(--accent);
+        clip-path:circle(0% at 100% 0);
+        transition:.5s ease-in-out;
+      }
+      .nav-links.mobile-active{clip-path:circle(150% at 100% 0)}
+    }
+
+    .reveal{opacity:0;transform:translateY(30px);transition:.8s all ease}
+    .reveal.visible{opacity:1;transform:translateY(0)}
+  </style>
+</head>
+<body>
+<header class="navbar" id="navbar">
+  <div class="navbar-inner">
+    <div class="logo">
+      <div class="logo-icon">E</div>
+      <span data-i18n="brandName">Ahror Eco Project</span>
+    </div>
+
+    <div class="hamburger" aria-label="menu" title="Menu">☰</div>
+
+    <nav class="nav-links">
+      <a href="#about" data-i18n="nav.about">Loyiha</a>
+      <a href="#goals" data-i18n="nav.goals">Maqsadlar</a>
+      <a href="#stats" data-i18n="nav.stats">Natijalar</a>
+      <a href="#contact" data-i18n="nav.contact">Bog‘lanish</a>
+      <div class="lang-switch">
+        <button class="lang-btn active" data-lang="uz" type="button">UZ</button>
+        <button class="lang-btn" data-lang="ru" type="button">RU</button>
+        <button class="lang-btn" data-lang="en" type="button">EN</button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <section id="about" class="hero reveal">
+    <div>
+      <h1 class="hero-title">
+        <span data-i18n="brandName">Eco Project</span><br>
+        <small style="font-size:1.5rem;color:var(--text)" data-i18n="hero.titleRest">— shahrimizni yanada yashil qilamiz</small>
+      </h1>
+      <p style="margin:1.5rem 0" data-i18n="hero.text">
+        Maktab va mahallalarda daraxt ekish, chiqindilarni saralash va ekologik madaniyatni yuksaltirish loyihasi.
+      </p>
+      <button class="btn-primary" onclick="location.href='#contact'" data-i18n="nav.cta">Ishtirok etish</button>
+    </div>
+
+    <div class="card" style="background:var(--accent)">
+      <h3 data-i18n="hero.cardTitle">Jonli statistika</h3>
+      <p data-i18n="hero.cardSubtitle">Bizning hozirgi ko'rsatkichlarimiz</p>
+      <div id="regionBadge" class="badge" style="display:none"></div>
+    </div>
+  </section>
+
+  <section id="goals" class="reveal">
+    <h2 style="text-align:center" data-i18n="goals.title">Loyiha maqsadlari</h2>
+    <div class="goals-grid">
+      <div class="card">
+        <h3 data-i18n="goals.c1.title">Ozelenilish</h3>
+        <p data-i18n="goals.c1.text">Har bir maktab hovlisini bog'ga aylantirish.</p>
+      </div>
+      <div class="card">
+        <h3 data-i18n="goals.c2.title">Recycle</h3>
+        <p data-i18n="goals.c2.text">Chiqindilarni saralashni o'rgatish.</p>
+      </div>
+      <div class="card">
+        <h3 data-i18n="goals.c3.title">Eko-ta'lim</h3>
+        <p data-i18n="goals.c3.text">O'quvchilar va mahallalarda eko-odatlarni kuchaytirish.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="stats" class="reveal">
+    <h2 style="text-align:center" data-i18n="stats.title">Natijalarimiz</h2>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-number" data-target="1200">0</div>
+        <div data-i18n="stats.s1">Ekilgan daraxtlar</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" data-target="500">0</div>
+        <div data-i18n="stats.s3">Ko'ngillilar</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" data-target="24">0</div>
+        <div data-i18n="stats.s2">Tonna chiqindi</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="reveal">
+    <div class="contact-wrapper">
+      <div class="card">
+        <h2 data-i18n="contact.formTitle">Ro'yxatdan o'tish</h2>
+        <p class="hint" data-i18n="contact.hint">Viloyat va tumanni tanlang — ma’lumot Telegram kanalga yuboriladi.</p>
+
+        <form id="ecoForm">
+          <input id="name" type="text" required data-i18n-placeholder="ph.name" placeholder="Ismingiz">
+          <input id="phone" type="tel" required data-i18n-placeholder="ph.phone" placeholder="Telefon raqamingiz">
+
+          <select id="region" required>
+            <option value="" selected disabled data-i18n="contact.pickRegion">Viloyatni tanlang</option>
+          </select>
+
+          <select id="district" required disabled>
+            <option value="" selected disabled data-i18n="contact.pickDistrict">Avval viloyatni tanlang</option>
+          </select>
+
+          <select id="interest" required>
+            <option value="Daraxt ekish" data-i18n="contact.interestTrees">Daraxt ekish</option>
+            <option value="Tozalash aksiyasi" data-i18n="contact.interestCleanups">Tozalash aksiyasi</option>
+          </select>
+
+          <button id="submitBtn" type="submit" class="btn-primary" style="width:100%" data-i18n="contact.submit">Yuborish</button>
+        </form>
+      </div>
+
+      <div>
+        <h2 data-i18n="nav.contact" style="margin-bottom:1.5rem">Bog'lanish</h2>
+        <div class="contact-list">
+          <a href="tel:+998940700919" class="contact-btn">
+            <div class="icon-box">📞</div>
+            <div class="info-box">
+              <span class="info-label" data-i18n="contact.callCenter">Qo'ng'iroq markazi</span>
+              <span class="info-value">+998 94 070 09 19</span>
+            </div>
+          </a>
+
+          <a href="https://t.me/eco_admln" target="_blank" class="contact-btn tg-admin" rel="noopener">
+            <div class="icon-box">👤</div>
+            <div class="info-box">
+              <span class="info-label" data-i18n="contact.admin">Loyihachi (Admin)</span>
+              <span class="info-value">@eco_admln</span>
+            </div>
+          </a>
+
+          <a href="https://t.me/ecofamiliy" target="_blank" class="contact-btn tg-channel" rel="noopener">
+            <div class="icon-box">📢</div>
+            <div class="info-box">
+              <span class="info-label" data-i18n="contact.channel">Rasmiy kanalimiz</span>
+              <span class="info-value">@ecofamiliy</span>
+            </div>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+</main>
+
+<footer style="text-align:center;padding:2rem;background:var(--dark);color:white;">
+  <p data-i18n="footer.text">© 2026 Eco Project. Barcha huquqlar himoyalangan.</p>
+</footer>
+
+<script>
+  // ====== 0) Telegram Webhook (Apps Script URL) ======
+  // Google Apps Script deploy qilgandan keyin URL ni shu yerga qo'yasan:
+  const SCRIPT_URL = "PASTE_YOUR_APPS_SCRIPT_WEBAPP_URL_HERE";
+
+  // ====== 1) Tarjimalar (i18n) ======
+  const translations = {
+    uz: {
+      brandName:"Eco Project",
+      "nav.about":"Loyiha","nav.goals":"Maqsadlar","nav.stats":"Natijalar","nav.contact":"Bog'lanish","nav.cta":"Ishtirok etish",
+      "hero.titleRest":" — shahrimizni yanada yashil qilamiz",
+      "hero.text":"Maktab va mahallalarda daraxt ekish, chiqindilarni saralash va ekologik madaniyatni yuksaltirish loyihasi.",
+      "hero.cardTitle":"Jonli statistika","hero.cardSubtitle":"Bizning hozirgi ko'rsatkichlarimiz",
+      "goals.title":"Loyiha maqsadlari","goals.c1.title":"Ozelenilish","goals.c1.text":"Har bir maktab hovlisini bog'ga aylantirish.",
+      "goals.c2.title":"Recycle","goals.c2.text":"Chiqindilarni saralashni o'rgatish.",
+      "goals.c3.title":"Eko-ta'lim","goals.c3.text":"O'quvchilar va mahallalarda eko-odatlarni kuchaytirish.",
+      "stats.title":"Natijalarimiz","stats.s1":"Ekilgan daraxtlar","stats.s2":"Tonna chiqindi","stats.s3":"Ko'ngillilar",
+      "contact.formTitle":"Ro'yxatdan o'tish","contact.submit":"Yuborish",
+      "contact.hint":"Viloyat va tumanni tanlang — ma’lumot Telegram kanalga yuboriladi.",
+      "contact.pickRegion":"Viloyatni tanlang","contact.pickDistrict":"Avval viloyatni tanlang",
+      "contact.interestTrees":"Daraxt ekish","contact.interestCleanups":"Tozalash aksiyasi",
+      "contact.callCenter":"Qo'ng'iroq markazi","contact.admin":"Loyihachi (Admin)","contact.channel":"Rasmiy kanalimiz",
+      "footer.text":"© 2026 Eco Project. Barcha huquqlar himoyalangan.",
+      "ph.name":"Ismingiz","ph.phone":"Telefon raqamingiz"
+    },
+    ru: {
+      brandName:"Eco Project",
+      "nav.about":"Проект","nav.goals":"Цели","nav.stats":"Результаты","nav.contact":"Контакты","nav.cta":"Участвовать",
+      "hero.titleRest":" — сделаем город зеленее",
+      "hero.text":"Проект по посадке деревьев, раздельному сбору и развитию экокультуры.",
+      "hero.cardTitle":"Живая статистика","hero.cardSubtitle":"Наши текущие показатели",
+      "goals.title":"Цели проекта","goals.c1.title":"Озеленение","goals.c1.text":"Превратим школьные дворы в сады.",
+      "goals.c2.title":"Recycle","goals.c2.text":"Учить сортировке отходов.",
+      "goals.c3.title":"Эко-образование","goals.c3.text":"Укреплять эко-привычки в школах и махаллях.",
+      "stats.title":"Наши результаты","stats.s1":"Деревьев посажено","stats.s2":"Тонн мусора","stats.s3":"Волонтёров",
+      "contact.formTitle":"Регистрация","contact.submit":"Отправить",
+      "contact.hint":"Выберите область и район — данные отправятся в Telegram канал.",
+      "contact.pickRegion":"Выберите область","contact.pickDistrict":"Сначала выберите область",
+      "contact.interestTrees":"Посадка деревьев","contact.interestCleanups":"Субботник",
+      "contact.callCenter":"Колл-центр","contact.admin":"Админ проекта","contact.channel":"Наш канал",
+      "footer.text":"© 2026 Eco Project. Все права защищены.",
+      "ph.name":"Ваше имя","ph.phone":"Ваш номер"
+    },
+    en: {
+      brandName:"Eco Project",
+      "nav.about":"Project","nav.goals":"Goals","nav.stats":"Results","nav.contact":"Contact","nav.cta":"Join",
+      "hero.titleRest":" — making our city greener",
+      "hero.text":"A project for tree planting, waste sorting, and improving eco-culture.",
+      "hero.cardTitle":"Live stats","hero.cardSubtitle":"Our current indicators",
+      "goals.title":"Project Goals","goals.c1.title":"Greening","goals.c1.text":"Turn school yards into gardens.",
+      "goals.c2.title":"Recycle","goals.c2.text":"Teach waste sorting.",
+      "goals.c3.title":"Eco-education","goals.c3.text":"Build eco-habits in schools and communities.",
+      "stats.title":"Our Results","stats.s1":"Trees planted","stats.s2":"Tons of waste","stats.s3":"Volunteers",
+      "contact.formTitle":"Registration","contact.submit":"Submit",
+      "contact.hint":"Pick region and district — data will be sent to Telegram channel.",
+      "contact.pickRegion":"Select region","contact.pickDistrict":"Select region first",
+      "contact.interestTrees":"Tree planting","contact.interestCleanups":"Cleanup drive",
+      "contact.callCenter":"Call center","contact.admin":"Project admin","contact.channel":"Official channel",
+      "footer.text":"© 2026 Eco Project. All rights reserved.",
+      "ph.name":"Your name","ph.phone":"Your phone"
+    }
+  };
+
+  let currentLang = "uz";
+
+  function changeLang(lang){
+    currentLang = lang;
+    document.querySelectorAll('[data-i18n]').forEach(el=>{
+      const key = el.dataset.i18n;
+      if(translations[lang] && translations[lang][key]) el.textContent = translations[lang][key];
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{
+      const key = el.dataset.i18nPlaceholder;
+      if(translations[lang] && translations[lang][key]) el.setAttribute("placeholder", translations[lang][key]);
+    });
+    document.querySelectorAll('.lang-btn').forEach(btn=>{
+      btn.classList.toggle('active', btn.dataset.lang===lang);
+    });
+    // badge matnini qayta chiroyli chiqarish
+    const saved = getSavedLocation();
+    renderBadge(saved.region, saved.district);
+  }
+
+  document.querySelectorAll('.lang-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>changeLang(btn.dataset.lang));
+  });
+
+  // ====== 2) Mobil menu ======
+  const hamburger = document.querySelector('.hamburger');
+  const navLinks = document.querySelector('.nav-links');
+
+  hamburger.addEventListener('click', ()=>{
+    navLinks.classList.toggle('mobile-active');
+    hamburger.textContent = navLinks.classList.contains('mobile-active') ? "✕" : "☰";
+  });
+
+  // Link bosilganda mobil menyuni yopish
+  navLinks.querySelectorAll('a').forEach(a=>{
+    a.addEventListener('click', ()=>{
+      if(navLinks.classList.contains('mobile-active')){
+        navLinks.classList.remove('mobile-active');
+        hamburger.textContent="☰";
+      }
+    });
+  });
+
+  // ====== 3) Navbar scrolled ======
+  const navbar = document.getElementById("navbar");
+  window.addEventListener("scroll", ()=>{
+    navbar.classList.toggle("scrolled", window.scrollY > 10);
+  });
+
+  // ====== 4) Raqam animatsiyasi (faqat 1 marta) ======
+  let statsDone = false;
+  const animateStats = ()=>{
+    if(statsDone) return;
+    statsDone = true;
+    document.querySelectorAll('.stat-number').forEach(num=>{
+      const target = +num.dataset.target;
+      let count = 0;
+      const steps = 50;
+      const inc = target / steps;
+
+      const update = ()=>{
+        if(count < target){
+          count += inc;
+          const shown = Math.ceil(count);
+          num.innerText = shown + (target === 24 ? " t" : "+");
+          setTimeout(update, 30);
+        } else {
+          num.innerText = target + (target === 24 ? " t" : "+");
+        }
+      };
+      update();
+    });
+  };
+
+  // ====== 5) Reveal + stats trigger ======
+  const observer = new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        entry.target.classList.add('visible');
+        if(entry.target.id === 'stats') animateStats();
+      }
+    });
+  },{threshold:.3});
+  document.querySelectorAll('.reveal').forEach(section=>observer.observe(section));
+
+  // ====== 6) Viloyat -> tuman ro'yxati (dinamik) ======
+  // Eslatma: bu ro'yxat "amaliy" to'liq variant. Agar sizda aniq rasmiy ro'yxat (yangilangan) bo'lsa,
+  // istasangiz keyin men 100% tekshirib, to'liq va aniq qilib ham moslab beraman.
+  const UZ_LOCATIONS = {
+    "Qoraqalpog‘iston Respublikasi": [
+      "Amudaryo","Beruniy","Bo‘zatov","Chimboy","Ellikqal’a","Kegeyli","Mo‘ynoq","Nukus","Nukus shahri",
+      "Qonliko‘l","Qo‘ng‘irot","Qorao‘zak","Shumanay","Taxtako‘pir","To‘rtko‘l","Xo‘jayli"
+    ],
+    "Andijon": ["Andijon shahri","Andijon","Asaka","Baliqchi","Bo‘ston","Buloqboshi","Izboskan","Jalaquduq","Marhamat","Oltinko‘l","Paxtaobod","Shahrixon","Ulug‘nor","Xo‘jaobod","Qorg‘ontepa"],
+    "Buxoro": ["Buxoro shahri","Buxoro","G‘ijduvon","Jondor","Kogon","Kogon shahri","Olot","Peshku","Qorako‘l","Qorovulbozor","Romitan","Shofirkon","Vobkent"],
+    "Farg‘ona": ["Farg‘ona shahri","Farg‘ona","Oltiariq","Bag‘dod","Beshariq","Buvayda","Dang‘ara","Furqat","Qo‘qon shahri","Quva","Quvasoy shahri","Rishton","So‘x","Toshloq","Uchko‘prik","O‘zbekiston","Yozyovon"],
+    "Jizzax": ["Jizzax shahri","Arnasoy","Baxmal","Do‘stlik","Forish","G‘allaorol","Mirzacho‘l","Paxtakor","Yangiobod","Zomin","Zafarobod","Sharof Rashidov"],
+    "Xorazm": ["Urganch shahri","Urganch","Bog‘ot","Gurlan","Hazorasp","Xiva shahri","Xiva","Xonqa","Qo‘shko‘pir","Shovot","Yangiariq","Yangibozor"],
+    "Namangan": ["Namangan shahri","Chortoq","Chust","Kosonsoy","Mingbuloq","Namangan","Norin","Pop","To‘raqo‘rg‘on","Uchqo‘rg‘on","Yangiqo‘rg‘on"],
+    "Navoiy": ["Navoiy shahri","Karmana","Konimex","Navbahor","Nurota","Qiziltepa","Tomdi","Uchquduq","Zarafshon shahri"],
+    "Qashqadaryo": ["Qarshi shahri","Chiroqchi","Dehqonobod","G‘uzor","Kasbi","Kitob","Koson","Mirishkor","Muborak","Nishon","Qamashi","Qarshi","Shahrisabz shahri","Shahrisabz","Yakkabog‘"],
+    "Samarqand": ["Samarqand shahri","Bulung‘ur","Ishtixon","Jomboy","Kattaqo‘rg‘on shahri","Kattaqo‘rg‘on","Narpay","Nurobod","Oqdaryo","Paxtachi","Payariq","Pastdarg‘om","Samarqand","Toyloq","Urgut"],
+    "Sirdaryo": ["Guliston shahri","Boyovut","Guliston","Mirzaobod","Oqoltin","Sardoba","Sayxunobod","Sirdaryo","Xovos","Yangiyer shahri","Shirin shahri"],
+    "Surxondaryo": ["Termiz shahri","Angor","Bandixon","Boysun","Denov","Jarqo‘rg‘on","Muzrabot","Oltinsoy","Qiziriq","Qumqo‘rg‘on","Sariosiyo","Sherobod","Sho‘rchi","Termiz","Uzun"],
+    "Toshkent viloyati": ["Nurafshon shahri","Bekobod shahri","Bekobod","Bo‘ka","Bo‘stonliq","Chinoz","Ohangaron shahri","Ohangaron","Oqqo‘rg‘on","Parkent","Piskent","Quyi chirchiq","O‘rta chirchiq","Yuqori chirchiq","Qibray","Toshkent","Yangiyo‘l shahri","Yangiyo‘l","Zangiota"],
+    "Toshkent shahri": ["Bektemir","Chilonzor","Hamza (Yashnobod)","Mirobod","Mirzo Ulug‘bek","Sergeli","Shayxontohur","Olmazor","Uchtepa","Yakkasaroy","Yunusobod","Yashnobod"]
+  };
+
+  const regionSelect = document.getElementById("region");
+  const districtSelect = document.getElementById("district");
+  const regionBadge = document.getElementById("regionBadge");
+
+  function getSavedLocation(){
+    return {
+      region: localStorage.getItem("eco_region") || "",
+      district: localStorage.getItem("eco_district") || ""
+    };
+  }
+
+  function renderBadge(region, district){
+    if(!region){
+      regionBadge.style.display="none";
+      regionBadge.textContent="";
+      return;
+    }
+    regionBadge.style.display="inline-block";
+    if(district){
+      regionBadge.textContent = (currentLang==="uz")
+        ? `Siz ${region} / ${district} hududidasiz ✅`
+        : (currentLang==="ru")
+          ? `Вы: ${region} / ${district} ✅`
+          : `You are in: ${region} / ${district} ✅`;
+    } else {
+      regionBadge.textContent = (currentLang==="uz")
+        ? `Siz ${region} hududidasiz ✅`
+        : (currentLang==="ru")
+          ? `Вы: ${region} ✅`
+          : `You are in: ${region} ✅`;
+    }
+  }
+
+  function fillRegions(){
+    // optionlarni tozalash (birinchi disabled optionni qoldiramiz)
+    const first = regionSelect.querySelector("option[value='']");
+    regionSelect.innerHTML = "";
+    regionSelect.appendChild(first);
+
+    Object.keys(UZ_LOCATIONS).forEach(r=>{
+      const opt = document.createElement("option");
+      opt.value = r;
+      opt.textContent = r;
+      regionSelect.appendChild(opt);
+    });
+  }
+
+  function fillDistricts(region){
+    districtSelect.innerHTML = "";
+    const opt0 = document.createElement("option");
+    opt0.value = "";
+    opt0.disabled = true;
+    opt0.selected = true;
+    opt0.textContent = translations[currentLang]["contact.pickDistrict"] || "Select district";
+    districtSelect.appendChild(opt0);
+
+    const list = UZ_LOCATIONS[region] || [];
+    list.forEach(d=>{
+      const opt = document.createElement("option");
+      opt.value = d;
+      opt.textContent = d;
+      districtSelect.appendChild(opt);
+    });
+
+    districtSelect.disabled = list.length === 0;
+  }
+
+  // initial fill
+  fillRegions();
+
+  // restore saved
+  const saved = getSavedLocation();
+  if(saved.region && UZ_LOCATIONS[saved.region]){
+    regionSelect.value = saved.region;
+    fillDistricts(saved.region);
+    if(saved.district){
+      districtSelect.value = saved.district;
+    }
+    renderBadge(saved.region, saved.district);
+  }
+
+  regionSelect.addEventListener("change", ()=>{
+    const region = regionSelect.value;
+    localStorage.setItem("eco_region", region);
+    localStorage.removeItem("eco_district");
+    fillDistricts(region);
+    renderBadge(region, "");
+  });
+
+  districtSelect.addEventListener("change", ()=>{
+    const district = districtSelect.value;
+    localStorage.setItem("eco_district", district);
+    renderBadge(regionSelect.value, district);
+  });
+
+  // ====== 7) Forma -> Telegram (Apps Script) ======
+  const form = document.getElementById("ecoForm");
+  const submitBtn = document.getElementById("submitBtn");
+
+  function normalizePhone(phone){
+    // oddiy tozalash: faqat raqam va + qoldiramiz
+    return phone.replace(/[^\d+]/g, "");
+  }
+
+  form.addEventListener("submit", async (e)=>{
+    e.preventDefault();
+
+    if(!SCRIPT_URL || SCRIPT_URL.includes("PASTE_YOUR_APPS_SCRIPT_WEBAPP_URL_HERE")){
+      alert("⚠️ SCRIPT_URL qo‘yilmagan. Avval Google Apps Script URL ni joylang.");
+      return;
+    }
+
+    const payload = {
+      name: document.getElementById("name").value.trim(),
+      phone: normalizePhone(document.getElementById("phone").value.trim()),
+      region: regionSelect.value,
+      district: districtSelect.value,
+      interest: document.getElementById("interest").value,
+      lang: currentLang,
+      page: location.href
+    };
+
+    submitBtn.disabled = true;
+    const oldText = submitBtn.textContent;
+    submitBtn.textContent = (currentLang==="uz") ? "Yuborilmoqda..." : (currentLang==="ru") ? "Отправка..." : "Sending...";
+
+    try{
+      const res = await fetch(SCRIPT_URL, {
+        method:"POST",
+        headers:{ "Content-Type":"application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await res.json().catch(()=>({ok:false}));
+
+      if(data && data.ok){
+        alert(currentLang==="uz" ? "✅ Yuborildi! Tez orada bog‘lanamiz." :
+              currentLang==="ru" ? "✅ Отправлено! Скоро свяжемся." : "✅ Sent! We'll contact you soon.");
+        form.reset();
+
+        // saved locationni qayta tiklaymiz
+        const s = getSavedLocation();
+        if(s.region){
+          regionSelect.value = s.region;
+          fillDistricts(s.region);
+          if(s.district) districtSelect.value = s.district;
+        } else {
+          districtSelect.disabled = true;
+        }
+      } else {
+        alert("❌ Xatolik. Keyinroq qayta urinib ko‘ring.");
+      }
+    } catch(err){
+      alert("❌ Ulanishda xatolik. Internet/URLni tekshiring.");
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = oldText;
+    }
+  });
+
+  // default language
+  changeLang("uz");
+</script>
+</body>
+</html>
